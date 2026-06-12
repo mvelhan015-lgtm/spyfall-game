@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
@@ -158,7 +158,7 @@ async function joinRoom() {
     return;
   }
   if (!name) {
-    errorMsg.textContent = 'Введіть своє ім\\'я.';
+    errorMsg.textContent = "Введіть своє ім'я.";
     return;
   }
 
@@ -182,7 +182,7 @@ async function joinRoom() {
 
     showRole(data);
   } catch (e) {
-    errorMsg.textContent = 'Помилка з\\'єднання: ' + e.message;
+    errorMsg.textContent = "Помилка з'єднання: " + e.message;
     btn.disabled = false;
     btn.textContent = 'Приєднатись';
   }
@@ -213,3 +213,5 @@ function showRole(data) {
 </script>
 </body>
 </html>
+ 
+  
