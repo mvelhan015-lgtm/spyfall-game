@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шпигун 🕵️</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    min-height:100vh;
+    background: #0d0d12;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255,76,109,0.25), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(123,47,247,0.3), transparent 45%),
+      radial-gradient(circle at 50% 50%, #06060a, #06060a 80%);
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px;
+    color:#f4f1ec;
+  }
+  .container {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 48px;
+    max-width: 480px;
+    width:100%;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    text-align:center;
+  }
+  h1 {
+    font-size: 2.4em;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, #ff4c6d, #f7b733);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle { opacity:0.65; margin-bottom: 32px; font-style: italic; }
+
+  .choice-btn {
+    display:block;
+    width:100%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    color:#f4f1ec;
+    padding: 22px;
+    border-radius: 14px;
+    font-size: 1.2em;
+    cursor:pointer;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+    text-decoration:none;
+  }
+  .choice-btn:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: #f7b733;
+    transform: translateY(-2px);
+  }
+  .choice-btn .desc { display:block; font-size:0.8em; opacity:0.6; margin-top:6px; font-style:italic; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🕵️ ШПИГУН</h1>
+  <p class="subtitle">Хто з нас не знає, де ми всі знаходимось?</p>
+
+  <a href="host.html" class="choice-btn">
+    🎛️ Я ведучий(а)
+    <span class="desc">Налаштувати гру та отримати код кімнати</span>
+  </a>
+
+  <a href="join.html" class="choice-btn">
+    🙋 Я гравець
+    <span class="desc">Ввести код кімнати та дізнатись свою роль</span>
+  </a>
+</div>
+</body>
+</html>

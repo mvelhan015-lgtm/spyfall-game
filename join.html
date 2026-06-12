@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Гравець — Шпигун 🕵️</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    min-height:100vh;
+    background: #0d0d12;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255,76,109,0.25), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(123,47,247,0.3), transparent 45%),
+      radial-gradient(circle at 50% 50%, #06060a, #06060a 80%);
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px;
+    color:#f4f1ec;
+  }
+  .container {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 480px;
+    width:100%;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    text-align:center;
+  }
+  h1 {
+    font-size: 2em;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, #ff4c6d, #f7b733);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle { opacity:0.65; margin-bottom: 28px; font-style: italic; }
+  .back-link { display:inline-block; margin-bottom:16px; color:#f4f1ec; opacity:0.6; text-decoration:none; font-size:0.9em; }
+  .back-link:hover { opacity:1; }
+
+  input {
+    width:100%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    color:#f4f1ec;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 1.1em;
+    margin-bottom: 14px;
+    text-align: center;
+    letter-spacing: 2px;
+  }
+  input::placeholder { color: rgba(255,255,255,0.3); }
+  input#codeInput { text-transform: uppercase; font-size: 1.6em; letter-spacing: 6px; font-weight:bold; }
+
+  button.primary {
+    width:100%;
+    background: linear-gradient(90deg, #ff4c6d, #f7b733);
+    color:#0d0d12;
+    border:none;
+    padding: 16px;
+    font-size: 1.1em;
+    font-weight:bold;
+    border-radius: 50px;
+    cursor:pointer;
+    margin-top: 8px;
+    transition: transform 0.2s;
+  }
+  button.primary:hover { transform: translateY(-2px); }
+  button.primary:disabled { opacity:0.5; cursor:default; transform:none; }
+
+  .error-msg { color:#ff4c6d; margin-top: 12px; font-size: 0.9em; min-height: 20px; }
+
+  /* Role reveal */
+  .role-screen { display:none; }
+  .role-card {
+    border-radius: 18px;
+    padding: 40px 24px;
+    margin: 24px 0;
+    border: 2px solid rgba(255,255,255,0.15);
+  }
+  .role-card.civilian { background: rgba(76,175,80,0.1); border-color: rgba(76,175,80,0.4); }
+  .role-card.spy { background: rgba(255,76,109,0.1); border-color: rgba(255,76,109,0.4); }
+  .role-icon { font-size: 3.5em; margin-bottom: 10px; }
+  .role-title { font-size: 1.6em; font-weight:bold; margin-bottom: 12px; }
+  .role-category { font-size: 0.95em; opacity:0.6; margin-bottom: 8px; text-transform: uppercase; letter-spacing:1px; }
+  .role-word { font-size: 2.2em; font-weight:bold; color: #f7b733; }
+  .spy-text { font-size: 1.4em; line-height:1.6; }
+
+  .waiting-screen { display:none; }
+  .spinner {
+    width: 50px; height:50px; border: 4px solid rgba(255,255,255,0.1);
+    border-top-color: #f7b733; border-radius:50%; margin: 24px auto;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- JOIN FORM -->
+  <div id="joinScreen">
+    <a href="index.html" class="back-link">← Назад</a>
+    <h1>🙋 Приєднатись</h1>
+    <p class="subtitle">Введіть код кімнати та своє ім'я</p>
+
+    <input type="text" id="codeInput" placeholder="КОД" maxlength="4">
+    <input type="text" id="nameInput" placeholder="Ваше ім'я" maxlength="30">
+
+    <button class="primary" id="joinBtn" onclick="joinRoom()">Приєднатись</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- WAITING -->
+  <div id="waitingScreen" class="waiting-screen">
+    <h1>⏳ Зачекайте</h1>
+    <div class="spinner"></div>
+    <p style="opacity:0.7;">Гра почнеться, коли всі учасники приєднаються</p>
+    <p style="opacity:0.5; margin-top: 8px;" id="waitingCount"></p>
+  </div>
+
+  <!-- ROLE REVEAL -->
+  <div id="roleScreen" class="role-screen">
+    <h1>🎭 Ваша роль</h1>
+    <div id="roleCard" class="role-card">
+      <!-- filled dynamically -->
+    </div>
+    <p style="opacity:0.6; font-size:0.9em;">Тримайте це в секреті! Гра почнеться, коли всі будуть готові.</p>
+  </div>
+
+</div>
+
+<script>
+// Pre-fill code from URL param
+const urlParams = new URLSearchParams(window.location.search);
+const codeFromUrl = urlParams.get('code');
+if (codeFromUrl) {
+  document.getElementById('codeInput').value = codeFromUrl.toUpperCase();
+}
+
+document.getElementById('codeInput').addEventListener('input', (e) => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0,4);
+});
+
+async function joinRoom() {
+  const code = document.getElementById('codeInput').value.trim();
+  const name = document.getElementById('nameInput').value.trim();
+  const errorMsg = document.getElementById('errorMsg');
+  const btn = document.getElementById('joinBtn');
+
+  if (code.length !== 4) {
+    errorMsg.textContent = 'Введіть 4-значний код кімнати.';
+    return;
+  }
+  if (!name) {
+    errorMsg.textContent = 'Введіть своє ім\\'я.';
+    return;
+  }
+
+  errorMsg.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'Приєднуємось...';
+
+  try {
+    const resp = await fetch('/api/game', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'join', roomCode: code, name })
+    });
+    const data = await resp.json();
+    if (data.error) {
+      errorMsg.textContent = data.error;
+      btn.disabled = false;
+      btn.textContent = 'Приєднатись';
+      return;
+    }
+
+    showRole(data);
+  } catch (e) {
+    errorMsg.textContent = 'Помилка з\\'єднання: ' + e.message;
+    btn.disabled = false;
+    btn.textContent = 'Приєднатись';
+  }
+}
+
+function showRole(data) {
+  document.getElementById('joinScreen').classList.add('hidden');
+  document.getElementById('roleScreen').style.display = 'block';
+
+  const card = document.getElementById('roleCard');
+  if (data.role === 'spy') {
+    card.className = 'role-card spy';
+    card.innerHTML = `
+      <div class="role-icon">🕵️</div>
+      <div class="role-title">Ви — ШПИГУН</div>
+      <div class="spy-text">Ви не знаєте слово/локацію.<br>Слухайте відповіді інших та намагайтесь не виказати себе!</div>
+    `;
+  } else {
+    card.className = 'role-card civilian';
+    card.innerHTML = `
+      <div class="role-icon">✅</div>
+      <div class="role-title">Ви — Мирний</div>
+      <div class="role-category">${data.categoryIcon} ${data.category}</div>
+      <div class="role-word">${data.word}</div>
+    `;
+  }
+}
+</script>
+</body>
+</html>

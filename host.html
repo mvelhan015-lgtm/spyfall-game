@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Налаштування гри — Шпигун 🕵️</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    min-height:100vh;
+    background: #0d0d12;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255,76,109,0.25), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(123,47,247,0.3), transparent 45%),
+      radial-gradient(circle at 50% 50%, #06060a, #06060a 80%);
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px;
+    color:#f4f1ec;
+  }
+  .container {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 36px;
+    max-width: 560px;
+    width:100%;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  h1 {
+    font-size: 1.8em;
+    margin-bottom: 24px;
+    text-align:center;
+    background: linear-gradient(90deg, #ff4c6d, #f7b733);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .back-link { display:inline-block; margin-bottom:16px; color:#f4f1ec; opacity:0.6; text-decoration:none; font-size:0.9em; }
+  .back-link:hover { opacity:1; }
+
+  .row {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .row label { font-size: 1.05em; }
+
+  .stepper { display:flex; align-items:center; gap:16px; }
+  .stepper button {
+    width:40px; height:40px; border-radius:50%;
+    border:1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06);
+    color:#fff; font-size:1.3em; cursor:pointer;
+  }
+  .stepper button:hover { background: rgba(255,255,255,0.15); }
+  .stepper span { font-size:1.6em; font-weight:bold; min-width:36px; text-align:center; }
+
+  .toggle {
+    position: relative; width:50px; height:28px;
+    background: rgba(255,255,255,0.15); border-radius:14px; cursor:pointer;
+    transition: background 0.2s;
+  }
+  .toggle.active { background: #f7b733; }
+  .toggle .knob {
+    position:absolute; top:3px; left:3px; width:22px; height:22px;
+    background:#fff; border-radius:50%; transition: left 0.2s;
+  }
+  .toggle.active .knob { left:25px; }
+
+  .categories-label { margin: 20px 0 10px; font-size:1.05em; opacity:0.8; }
+  .categories-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom:20px; }
+  .cat-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    color:#f4f1ec;
+    padding: 14px 16px;
+    border-radius: 12px;
+    cursor:pointer;
+    font-size: 0.95em;
+    text-align:left;
+    transition: all 0.2s;
+  }
+  .cat-btn.active {
+    background: linear-gradient(90deg, #7b2ff7, #6a3093);
+    border-color: #a044ff;
+  }
+  .cat-btn:hover:not(.active) { background: rgba(255,255,255,0.1); }
+
+  .time-row { display:flex; align-items:center; justify-content:center; gap:8px; margin: 8px 0 24px; }
+  .time-box { text-align:center; }
+  .time-box label { display:block; font-size:0.8em; opacity:0.6; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+  .time-display {
+    font-size: 2.4em; font-weight:bold; font-variant-numeric:tabular-nums;
+    background: rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 16px; min-width:70px;
+  }
+  .time-sep { font-size: 2.4em; font-weight:bold; padding-top: 22px; }
+  .time-stepper { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .time-stepper button {
+    width:32px; height:32px; border-radius:8px;
+    border:1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06);
+    color:#fff; font-size:1.1em; cursor:pointer;
+  }
+
+  button.primary {
+    width:100%;
+    background: linear-gradient(90deg, #ff4c6d, #f7b733);
+    color:#0d0d12;
+    border:none;
+    padding: 18px;
+    font-size: 1.15em;
+    font-weight:bold;
+    border-radius: 50px;
+    cursor:pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 24px rgba(255,76,109,0.35);
+  }
+  button.primary:hover { transform: translateY(-2px); }
+  button.primary:disabled { opacity:0.5; cursor:default; transform:none; }
+
+  /* Room created screen */
+  .room-screen { text-align:center; }
+  .room-code {
+    font-size: 4em; font-weight:bold; letter-spacing: 8px;
+    background: linear-gradient(90deg, #ff4c6d, #f7b733);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin: 20px 0;
+  }
+  .room-link {
+    background: rgba(255,255,255,0.06); border-radius: 10px; padding: 14px 18px;
+    word-break: break-all; font-size: 0.95em; margin: 16px 0; cursor:pointer;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .room-link:hover { border-color: #f7b733; }
+  .copy-hint { font-size: 0.85em; opacity: 0.5; margin-top: -8px; margin-bottom: 16px; }
+
+  .players-status { margin: 24px 0; }
+  .players-count { font-size: 2em; font-weight:bold; }
+  .player-chip {
+    display:inline-block; background: rgba(255,255,255,0.08); border-radius:20px;
+    padding: 6px 16px; margin: 4px; font-size: 0.9em;
+  }
+
+  .hidden { display:none; }
+  .word-preview {
+    background: rgba(247,183,51,0.1); border: 1px solid rgba(247,183,51,0.3);
+    border-radius: 12px; padding: 16px; margin: 16px 0; font-size: 0.95em;
+  }
+  .word-preview b { color: #f7b733; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- SETUP -->
+  <div id="setup">
+    <a href="index.html" class="back-link">← Назад</a>
+    <h1>🎛️ Налаштування гри</h1>
+
+    <div class="row">
+      <label>Гравці</label>
+      <div class="stepper">
+        <button onclick="changeVal('players',-1,3,20)">−</button>
+        <span id="playersVal">5</span>
+        <button onclick="changeVal('players',1,3,20)">+</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Шпигуни</label>
+      <div class="stepper">
+        <button onclick="changeVal('spies',-1,1,5)">−</button>
+        <span id="spiesVal">1</span>
+        <button onclick="changeVal('spies',1,1,5)">+</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Режим сюрприз <span style="opacity:0.5; font-size:0.85em;">(категорія обирається випадково)</span></label>
+      <div class="toggle" id="surpriseToggle" onclick="toggleSurprise()">
+        <div class="knob"></div>
+      </div>
+    </div>
+
+    <div class="categories-label">Категорії <span style="opacity:0.5; font-size:0.85em;">(якщо не обрано — будь-яка)</span></div>
+    <div class="categories-grid" id="categoriesGrid">
+      <button class="cat-btn" data-cat="countries" onclick="toggleCat(this,'countries')">🌍 Країни</button>
+      <button class="cat-btn" data-cat="locations" onclick="toggleCat(this,'locations')">📍 Локації</button>
+      <button class="cat-btn" data-cat="professions" onclick="toggleCat(this,'professions')">🧑‍⚖️ Професії</button>
+      <button class="cat-btn" data-cat="movies" onclick="toggleCat(this,'movies')">🎬 Фільми</button>
+      <button class="cat-btn" data-cat="food" onclick="toggleCat(this,'food')">🍕 Їжа</button>
+    </div>
+
+    <div class="categories-label">Тривалість раунду</div>
+    <div class="time-row">
+      <div class="time-stepper">
+        <button onclick="changeTime('min',1)">▲</button>
+        <button onclick="changeTime('min',-1)">▼</button>
+      </div>
+      <div class="time-box">
+        <label>MIN</label>
+        <div class="time-display" id="minVal">30</div>
+      </div>
+      <div class="time-sep">:</div>
+      <div class="time-box">
+        <label>SEC</label>
+        <div class="time-display" id="secVal">00</div>
+      </div>
+      <div class="time-stepper">
+        <button onclick="changeTime('sec',5)">▲</button>
+        <button onclick="changeTime('sec',-5)">▼</button>
+      </div>
+    </div>
+
+    <button class="primary" onclick="createRoom()" id="createBtn">Створити кімнату</button>
+  </div>
+
+  <!-- ROOM CREATED / LOBBY -->
+  <div id="roomScreen" class="room-screen hidden">
+    <h1>Кімната створена!</h1>
+    <p style="opacity:0.7;">Покажіть цей код учасникам — вони введуть його на сторінці "Гравець"</p>
+    <div class="room-code" id="roomCodeDisplay"></div>
+
+    <div class="room-link" id="roomLinkBox" onclick="copyLink()">
+      <span id="roomLink"></span>
+    </div>
+    <div class="copy-hint">👆 Натисніть, щоб скопіювати посилання для гравців</div>
+
+    <div class="word-preview" id="wordPreview"></div>
+
+    <div class="players-status">
+      <div class="players-count"><span id="joinedCount">0</span> / <span id="maxCount"></span></div>
+      <p style="opacity:0.6; margin-top:6px;">учасників приєдналось</p>
+      <div id="playerChips" style="margin-top:12px;"></div>
+    </div>
+
+    <button class="primary" onclick="goToTimer()" id="timerBtn">Перейти до таймера</button>
+  </div>
+
+  <!-- TIMER / REVEAL SCREEN -->
+  <div id="timerScreen" class="room-screen hidden">
+    <h1>⏱️ Гра триває</h1>
+    <div class="time-display" style="font-size: 4em; padding: 20px 30px; margin: 30px auto; display:inline-block;" id="bigTimer"></div>
+    <p style="opacity:0.7; margin-top: 10px;">Ставте навідні запитання та намагайтесь вирахувати шпигуна!</p>
+    <button class="primary" onclick="revealAnswer()" style="margin-top:30px;">Показати відповідь</button>
+  </div>
+
+  <!-- REVEAL SCREEN -->
+  <div id="revealScreen" class="room-screen hidden">
+    <h1>🎭 Розкриття</h1>
+    <div class="word-preview" id="revealWordBox" style="font-size:1.2em;"></div>
+    <div class="word-preview" id="revealSpiesBox"></div>
+    <button class="primary" onclick="location.reload()" style="margin-top:20px;">Нова гра</button>
+  </div>
+
+</div>
+
+<script>
+let players = 5;
+let spies = 1;
+let surprise = false;
+let selectedCats = [];
+let minutes = 30;
+let seconds = 0;
+let currentRoomCode = null;
+let pollInterval = null;
+let countdownInterval = null;
+
+function changeVal(type, delta, min, max) {
+  if (type === 'players') {
+    players = Math.max(min, Math.min(max, players + delta));
+    document.getElementById('playersVal').textContent = players;
+    if (spies >= players) {
+      spies = players - 1;
+      document.getElementById('spiesVal').textContent = spies;
+    }
+  } else {
+    spies = Math.max(min, Math.min(Math.min(max, players-1), spies + delta));
+    document.getElementById('spiesVal').textContent = spies;
+  }
+}
+
+function toggleSurprise() {
+  surprise = !surprise;
+  document.getElementById('surpriseToggle').classList.toggle('active', surprise);
+}
+
+function toggleCat(btn, cat) {
+  if (selectedCats.includes(cat)) {
+    selectedCats = selectedCats.filter(c => c !== cat);
+    btn.classList.remove('active');
+  } else {
+    selectedCats.push(cat);
+    btn.classList.add('active');
+  }
+}
+
+function changeTime(unit, delta) {
+  if (unit === 'min') {
+    minutes = Math.max(1, Math.min(90, minutes + delta));
+    document.getElementById('minVal').textContent = String(minutes).padStart(2,'0');
+  } else {
+    seconds = seconds + delta;
+    if (seconds >= 60) { seconds = 0; }
+    if (seconds < 0) { seconds = 55; }
+    document.getElementById('secVal').textContent = String(seconds).padStart(2,'0');
+  }
+}
+
+async function createRoom() {
+  const btn = document.getElementById('createBtn');
+  btn.disabled = true;
+  btn.textContent = 'Створюємо...';
+
+  const roundSeconds = minutes * 60 + seconds;
+
+  try {
+    const resp = await fetch('/api/game', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'create',
+        players, spies, surpriseMode: surprise,
+        categories: selectedCats, roundSeconds
+      })
+    });
+    let data;
+    try {
+      data = await resp.json();
+    } catch (parseErr) {
+      const text = await resp.text();
+      throw new Error('Сервер повернув не JSON (статус ' + resp.status + '): ' + text.slice(0,300));
+    }
+    if (!resp.ok || data.error) {
+      throw new Error(data.error || ('HTTP ' + resp.status));
+    }
+    if (!data.roomCode || !data.room) {
+      throw new Error('Неочікувана відповідь сервера: ' + JSON.stringify(data));
+    }
+    currentRoomCode = data.roomCode;
+    showRoomScreen(data.room);
+  } catch (e) {
+    alert('Помилка: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = 'Створити кімнату';
+  }
+}
+
+function showRoomScreen(room) {
+  document.getElementById('setup').classList.add('hidden');
+  document.getElementById('roomScreen').classList.remove('hidden');
+  document.getElementById('roomCodeDisplay').textContent = room.roomCode;
+  document.getElementById('maxCount').textContent = room.maxPlayers;
+  document.getElementById('joinedCount').textContent = room.playersJoined;
+
+  const link = location.origin + location.pathname.replace('host.html', 'join.html') + '?code=' + room.roomCode;
+  document.getElementById('roomLink').textContent = link;
+
+  document.getElementById('wordPreview').innerHTML =
+    `<b>Слово для гри (тільки для ведучого):</b> ${room.word.categoryIcon} ${room.word.category} — <b>${room.word.word}</b>`;
+
+  pollInterval = setInterval(pollStatus, 2000);
+}
+
+function copyLink() {
+  const text = document.getElementById('roomLink').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const box = document.getElementById('roomLinkBox');
+    const old = box.style.borderColor;
+    box.style.borderColor = '#4caf50';
+    setTimeout(() => box.style.borderColor = old, 800);
+  });
+}
+
+async function pollStatus() {
+  if (!currentRoomCode) return;
+  try {
+    const resp = await fetch('/api/game', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'status', roomCode: currentRoomCode })
+    });
+    const data = await resp.json();
+    if (data.room) {
+      document.getElementById('joinedCount').textContent = data.room.playersJoined;
+      document.getElementById('playerChips').innerHTML = data.room.playerNames
+        .map(n => `<span class="player-chip">${n}</span>`).join('');
+    }
+  } catch(e) {}
+}
+
+function goToTimer() {
+  clearInterval(pollInterval);
+  document.getElementById('roomScreen').classList.add('hidden');
+  document.getElementById('timerScreen').classList.remove('hidden');
+
+  const roundSeconds = minutes * 60 + seconds;
+  let timeLeft = roundSeconds;
+  updateBigTimer(timeLeft);
+  countdownInterval = setInterval(() => {
+    timeLeft--;
+    updateBigTimer(timeLeft);
+    if (timeLeft <= 0) {
+      clearInterval(countdownInterval);
+      document.getElementById('bigTimer').textContent = "Час вийшов!";
+    }
+  }, 1000);
+}
+
+function updateBigTimer(t) {
+  if (t < 0) t = 0;
+  const m = Math.floor(t/60), s = t%60;
+  document.getElementById('bigTimer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+async function revealAnswer() {
+  clearInterval(countdownInterval);
+  try {
+    const resp = await fetch('/api/game', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reveal', roomCode: currentRoomCode })
+    });
+    const data = await resp.json();
+    document.getElementById('timerScreen').classList.add('hidden');
+    document.getElementById('revealScreen').classList.remove('hidden');
+    document.getElementById('revealWordBox').innerHTML =
+      `<b>${data.word.categoryIcon} ${data.word.category}:</b> ${data.word.word}`;
+    document.getElementById('revealSpiesBox').innerHTML =
+      `<b>🕵️ Шпигун(и):</b> ${data.spies.join(', ') || 'немає'}`;
+  } catch(e) {
+    alert('Помилка: ' + e.message);
+  }
+}
+</script>
+</body>
+</html>
